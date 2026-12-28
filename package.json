@@ -1,42 +1,57 @@
 {
-  "name": "dsh-token-slip",
-  "version": "0.1.1",
+  "name": "dsh-context-compressor",
+  "version": "0.1.3",
   "type": "module",
   "main": "lib/index.js",
-  "description": "Token slip：同一包提供原生只读面板、阈值口令和自造压缩引擎，共享设置并记录真实预剪/摘要统计。",
+  "description": "DSH 上下文压缩：Host 层提前压缩与工具结果瘦身，支持 DSH Go 原生面板和 DSH Web 设置页；共享设置与统计，含 PTC 输出类型折叠、前缀缓存稳定器与官方 Basic 提前压缩（默认 15%，隐式尾保留封顶 20k），不依赖专用预设。",
   "keywords": [
     "dsh-plugin",
     "dsh-bundle",
     "dsh-go",
+    "dsh-web",
     "context",
     "compaction",
     "token"
   ],
-  "homepage": "https://github.com/fzx261213/dsh-token-slip#readme",
+  "homepage": "https://github.com/fzx261213/dsh-context-compressor#readme",
   "bugs": {
-    "url": "https://github.com/fzx261213/dsh-token-slip/issues"
+    "url": "https://github.com/fzx261213/dsh-context-compressor/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/fzx261213/dsh-token-slip.git"
+    "url": "https://github.com/fzx261213/dsh-context-compressor.git"
   },
   "icon": "icon.png",
   "license": "MIT",
   "files": [
     "lib",
+    "client.js",
     "cordis.patch.yml",
     "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
     "README.md",
     "icon.png"
   ],
   "exports": {
     ".": "./lib/index.js",
+    "./client": "./client.js",
     "./engine": "./lib/engine.js",
+    "./prompt-cache": "./lib/prompt-cache.js",
+    "./tool-output": "./lib/tool-output.js",
+    "./ptc-slim": "./lib/ptc-slim.js",
     "./package.json": "./package.json"
   },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-locale"
+      ]
     }
   },
   "engines": {
@@ -47,14 +62,14 @@
   },
   "dshGo": {
     "v": 1,
-    "title": { "zh": "Token slip", "en": "Token slip" },
+    "title": { "zh": "DSH 上下文压缩", "en": "DSH Compressor" },
     "icon": "bolt",
     "capabilities": ["hooks", "before-send"],
     "contributes": {
       "panels": [
         {
           "id": "slip",
-          "title": { "zh": "Token slip", "en": "Token slip" },
+          "title": { "zh": "DSH 上下文压缩", "en": "DSH Compressor" },
           "icon": "lightbulb",
           "placement": ["plugin"],
           "presentation": "page"
