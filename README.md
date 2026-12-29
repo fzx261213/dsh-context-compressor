@@ -2,7 +2,34 @@
 
 DSH Go 手机原生插件，同时支持普通 DSH Web / 桌面端。**不需要选择专用预设**：安装并启用后，Host 层的工具结果压缩、PTC 输出折叠、前缀缓存稳定器和提前压缩对所有会话生效。Web 核心不依赖 `dshGo` 服务；有 DSH Go 时额外提供原生面板和发送前口令，没有时普通 DSH Web / 桌面端仍可使用设置与统计页。
 
-## 安装与启用
+## 给 Agent 的仓库直装
+
+把仓库链接交给 agent 即可：
+
+**https://github.com/fzx261213/dsh-context-compressor**
+
+可以直接复制这段：
+
+> 请从这个仓库安装并启用 DSH 上下文压缩插件：https://github.com/fzx261213/dsh-context-compressor
+
+标准 GitHub 环境：
+
+```sh
+dsh plugin --profile web add github:fzx261213/dsh-context-compressor
+```
+
+如果 `github.com` 或 git 访问超时（本机手机网络实测 `github.com` 超时、`codeload.github.com` 可用），改用仓库 tarball：
+
+```sh
+dsh plugin --profile web add 'https://codeload.github.com/fzx261213/dsh-context-compressor/tar.gz/refs/heads/main'
+```
+
+- 安装后检查：`dsh plugin --profile web list --depth 0` 应出现 `dsh-context-compressor@0.1.3`。
+- `dsh plugin add` 会把包写入 profile 依赖和 `dsh.profile.bundles`；重启引擎或刷新 DSH Web 页面后使用。若你的 DSH 版本没有自动出现在启用列表，在插件管理中启用 `dsh-context-compressor` bundle（Agent 可调用 `plugin_manager` → `set_bundle`，`enabled: true`）。返回 `application: applied` 即已生效；若提示需要重启，按提示重启引擎。
+- 更新：重新执行上面的安装命令；若版本没有前进，先执行 `dsh plugin --profile web remove dsh-context-compressor`，再重新安装。
+- 卸载：`dsh plugin --profile web remove dsh-context-compressor`。
+
+### 本机目录 / 离线安装
 
 ```sh
 # 本机插件目录
@@ -11,13 +38,9 @@ dsh plugin --profile web add ./dsh-context-compressor
 # v0.1.3 分发包（npm pack 生成的目录名为 package）
 tar -xzf dsh-context-compressor-0.1.3.tgz
 dsh plugin --profile web add "$PWD/package"
-
-# 卸载
-dsh plugin --profile web remove dsh-context-compressor
 ```
 
 - 安装后不需要在对话模式里选择「DSH 上下文压缩」；现有的 standard、PTC、flash-lean 等预设照常使用。
-- `dsh plugin add` 只把包加入 profile 依赖；还要在 DSH 插件管理中启用 `dsh-context-compressor` bundle（Agent 可调用 `plugin_manager` → `set_bundle`，目标 `dsh-context-compressor`，`enabled: true`）。返回 `application: applied` 即已生效；若提示需要重启，按提示重启引擎。
 - 普通 DSH Web / 桌面端不需要安装或启用 DSH Go。插件检测到 `webServer` 时注册设置 API，`dsh.client` 则提供设置页；两条路径都不要求 `dshGo` 服务存在。
 - DSH Go 用户可以在 App 的插件管理里启用同一个包：有 `dshGo` 桥时保留原生面板和发送前口令；没有桥时只使用 Host 核心与 Web 设置。
 - `lib/` 代码更新后需要重启 Host 引擎；`client.js` 更新后还需要刷新 DSH Web 页面，让模块加载器重新读取客户端模块。
